@@ -20,8 +20,7 @@ button:disabled { cursor: default; opacity: .55; }
 .topbar { background: #202824; color: #f9f8ec; }
 .topbar-inner, .shell { width: min(100% - 64px, 1440px); margin-inline: auto; }
 .topbar-inner { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { display: flex; gap: 10px; align-items: center; font-weight: 720; font-size: 20px; letter-spacing: -.055em; }
-.brand-mark { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 3px; font: 700 20px/1 var(--mono); color: #202824; background: #efb392; }
+.brand { display: block; width: 112px; height: auto; margin-left: -8px; }
 .mode { display: flex; align-items: center; gap: 8px; color: #e1e8d8; font: 11px var(--mono); }
 .mode::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #aac67a; }
 

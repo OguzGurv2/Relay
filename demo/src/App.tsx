@@ -205,7 +205,7 @@ export function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand"><span className="brand-mark" aria-hidden="true">≋</span>Relay</div>
+          <img className="brand" src={import.meta.env.BASE_URL + 'relay-wordmark.svg'} alt="Relay" width="112" height="37" />
           <span className="mode">Browser simulation</span>
         </div>
       </header>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="title">
+  <title id="title">Relay</title>
+  <rect width="72" height="72" rx="13" fill="#202824"/>
+  <g transform="translate(-6 -1)">
+    <path fill="#F9F8EC" fill-rule="evenodd" d="M18 13h22c13 0 21 7 21 18s-8 18-21 18H28v12H18V13Zm10 9v18h11c8 0 12-3 12-9s-4-9-12-9H28Z"/>
+    <path fill="#EFB392" d="M39 43h12l16 18H54L39 43Z"/>
+  </g>
+</svg>
