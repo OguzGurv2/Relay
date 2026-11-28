@@ -1,0 +1,12 @@
+node_modules/
+.aws-sam/
+build/
+dist/
+coverage/
+.npm/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
