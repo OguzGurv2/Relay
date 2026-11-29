@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="demo/public/relay-wordmark.svg" width="252" alt="Relay" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="demo/public/relay-wordmark.svg" />
+  <img src="demo/public/relay-wordmark-ink.svg" width="252" alt="Relay" />
+</picture>
 
 # Event-driven media ingestion
 
@@ -17,9 +20,9 @@
 
 ---
 
-## What's New? · v0.1.0
+## What's New? · Guided dashboard
 
-The browser dashboard lets you trace a synthetic media notification from arrival through retries, dead-lettering, and replay. Start with the seeded dead-letter event to see its earlier attempts and preserve its event ID through replay.
+Follow events through the pipeline as you enqueue, retry, and replay them. The five-step walkthrough uses the same dashboard controls in a practice session and returns you to your saved queue when you finish.
 
 Relay is a TypeScript media-ingestion pipeline for synthetic image, audio, and video metadata. It includes three AWS Lambda handlers, a local queue harness, and a static dashboard that simulates the workflow in the browser.
 
@@ -28,6 +31,7 @@ Relay is a TypeScript media-ingestion pipeline for synthetic image, audio, and v
 ## Table of Contents
 
 - [Demo](#demo)
+  - [Browser walkthrough](#browser-walkthrough)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
@@ -45,18 +49,32 @@ Relay is a TypeScript media-ingestion pipeline for synthetic image, audio, and v
 
 ## Demo
 
+[Open the live dashboard](https://relay.oguzgur.com/) · [Watch the desktop tutorial (MP4)](https://relay.oguzgur.com/relay-walkthrough.mp4)
+
 <table>
   <tr>
     <td align="center"><b>Desktop</b></td>
     <td align="center"><b>Mobile</b></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/media/relay-desktop.png" width="760" alt="Desktop dashboard with the queue, asset list, and retry history side by side" /></td>
-    <td valign="top"><img src="docs/media/relay-mobile.png" width="240" alt="Mobile dashboard showing an exhausted delivery and its replay control" /></td>
+    <td valign="top"><a href="https://relay.oguzgur.com/relay-walkthrough.mp4"><img src="docs/media/relay-desktop.png" width="760" alt="Play the desktop tutorial showing the pipeline, queue, and asset history" /></a></td>
+    <td valign="top"><img src="docs/media/relay-mobile.png" width="240" alt="Mobile Relay dashboard with the walkthrough entry and vertical pipeline" /></td>
   </tr>
 </table>
 
-From **Dead letters**, select `tape-transfer.wav`, click **Replay event**, and use **Step queue** until it shows **Ready**. The asset history retains its earlier failures and original event ID. Queue depth, delivery counts, and time belong to the simulator. Progress is saved in local browser storage.
+### Browser walkthrough
+
+The desktop tutorial video shows the sequence below with on-screen captions.
+
+1. Select **Start walkthrough**, choose a media type, and click **Enqueue event**.
+2. Click **Step queue** to deliver the event. Inspect the **Ready** status and asset history.
+3. Choose **Retry exhaustion** in **Scenario** and enqueue a second event.
+4. Step each delivery. The simulated clock advances to the next attempt. After the third failure, look for the event in **Dead letters**.
+5. Select **Replay event** and step the queue again. Check that the original event ID shows **Ready** and retains the failed attempts. Select **Continue exploring** to return to your workspace.
+
+The walkthrough runs in a separate practice session. Your regular workspace keeps its queue and history in browser storage. To explore on your own, open **Dead letters**, select `tape-transfer.wav`, and replay the seeded failure.
+
+Queue depth, delivery counts, and time are simulated. With reduced motion enabled, the route highlights and event history still show each outcome.
 
 ---
 
@@ -69,7 +87,8 @@ From **Dead letters**, select `tape-transfer.wav`, click **Replay event**, and u
 | **Partial batch retries** | Return only failed SQS message IDs. Malformed notifications are audited and acknowledged. |
 | **Dead-letter inspection and replay** | Classify failed events in a Lambda handler and replay inspected messages in the local harness with the original event identity. |
 | **Asset API** | Read individual assets, paginate by type and status, and inspect processing history. |
-| **Browser dashboard** | Submit synthetic events, control queue delivery, and inspect architecture, metrics, and event history. |
+| **Browser dashboard** | Submit synthetic events, trace animated deliveries through the topology, and inspect metrics and event history. |
+| **Guided practice** | Enqueue, retry, and replay a synthetic event in five steps. Your regular workspace is restored on exit. |
 | **Verification** | Run unit and handler integration tests, check the SAM template, and build both the Lambda bundles and static demo in GitHub Actions. |
 
 ---
@@ -165,7 +184,7 @@ The release version is set in [package.json](package.json). Review the [Changelo
 
 ~~~
 demo/
-  public/        SVG wordmark and favicon
+  public/        SVG wordmark, favicon, and desktop tutorial video
   src/           Dashboard UI and browser simulator
 docs/
   media/         Dashboard screenshots
@@ -226,6 +245,15 @@ Dashboard colours and layout live in `demo/src/styles.css`. The SVG wordmark and
 ## Changelog
 
 <details>
+<summary><b>Dashboard refresh</b> · Guided practice and event motion</summary>
+
+- Updated the typography-led SVG logo and dashboard design.
+- Added event-driven motion and a five-step browser walkthrough.
+- Recorded a captioned desktop tutorial and refreshed the desktop and mobile screenshots.
+
+</details>
+
+<details>
 <summary><b>v0.1.0</b> · Initial implementation</summary>
 
 - Added three TypeScript Lambda handlers, a DynamoDB repository, and a local replay harness.
@@ -240,6 +268,7 @@ Dashboard colours and layout live in `demo/src/styles.css`. The SVG wordmark and
 
 - [x] Build and exercise the local Lambda pipeline.
 - [x] Add a static dashboard for common delivery and failure scenarios.
+- [x] Teach the failure and replay flow with a browser walkthrough and desktop video.
 - [x] Document the target architecture and operational trade-offs.
 
 Follow the [issue tracker](https://github.com/OguzGurv2/Relay/issues) for proposed changes.

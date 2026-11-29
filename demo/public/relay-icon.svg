@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="title">
-  <title id="title">Relay</title>
-  <rect width="72" height="72" rx="13" fill="#202824"/>
-  <g transform="translate(-6 -1)">
-    <path fill="#F9F8EC" fill-rule="evenodd" d="M18 13h22c13 0 21 7 21 18s-8 18-21 18H28v12H18V13Zm10 9v18h11c8 0 12-3 12-9s-4-9-12-9H28Z"/>
-    <path fill="#EFB392" d="M39 43h12l16 18H54L39 43Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-labelledby="relay-icon-title">
+  <title id="relay-icon-title">Relay</title>
+  <rect x="1" y="1" width="34" height="34" rx="7" fill="#101820"/>
+  <path fill="#F0BC6B" fill-rule="evenodd" transform="matrix(.49 0 0 .49 6.5 4.75)" d="M2 3h22c11 0 17 6 17 15 0 7-4 12-10 14l13 19H32L20 33h-8v18H2V3Zm10 9v12h11c5 0 8-2 8-6s-3-6-8-6H12Z"/>
 </svg>
