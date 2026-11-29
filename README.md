@@ -31,6 +31,7 @@ Relay is a TypeScript media-ingestion pipeline for synthetic image, audio, and v
 ## Table of Contents
 
 - [Demo](#demo)
+  - [Desktop tutorial](#desktop-tutorial)
   - [Browser walkthrough](#browser-walkthrough)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -49,7 +50,7 @@ Relay is a TypeScript media-ingestion pipeline for synthetic image, audio, and v
 
 ## Demo
 
-[Open the live dashboard](https://relay.oguzgur.com/) · [Watch the desktop tutorial (MP4)](https://relay.oguzgur.com/relay-walkthrough.mp4)
+[Open the live dashboard](https://relay.oguzgur.com/) · [Watch the desktop tutorial](#desktop-tutorial)
 
 <table>
   <tr>
@@ -57,14 +58,20 @@ Relay is a TypeScript media-ingestion pipeline for synthetic image, audio, and v
     <td align="center"><b>Mobile</b></td>
   </tr>
   <tr>
-    <td valign="top"><a href="https://relay.oguzgur.com/relay-walkthrough.mp4"><img src="docs/media/relay-desktop.png" width="760" alt="Play the desktop tutorial showing the pipeline, queue, and asset history" /></a></td>
+    <td valign="top"><img src="docs/media/relay-desktop.png" width="760" alt="Desktop Relay dashboard showing the pipeline, queue, and asset history" /></td>
     <td valign="top"><img src="docs/media/relay-mobile.png" width="240" alt="Mobile Relay dashboard with the walkthrough entry and vertical pipeline" /></td>
   </tr>
 </table>
 
-### Browser walkthrough
+### Desktop tutorial
 
-The desktop tutorial video shows the sequence below with on-screen captions.
+Watch the 32-second walkthrough with on-screen captions.
+
+https://github.com/user-attachments/assets/bcbd73f3-7461-4431-842e-f420c43b5309
+
+[Open the MP4](https://relay.oguzgur.com/relay-walkthrough.mp4)
+
+### Browser walkthrough
 
 1. Select **Start walkthrough**, choose a media type, and click **Enqueue event**.
 2. Click **Step queue** to deliver the event. Inspect the **Ready** status and asset history.
