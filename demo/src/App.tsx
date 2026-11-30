@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { formatClock, loadDemo, media, nextDelivery, saveDemo, stepQueue, submit, type Asset, type MediaType, type Status } from './simulation';
+import { formatClock, loadDemo, media, nextDelivery, saveDemo, stepQueue, submit, type Asset, type MediaType, type Status, type Scenario } from './simulation';
+
+const scenarios = {
+  none: 'Object created', duplicate: 'Duplicate delivery', malformed: 'Malformed notification', transient: 'Transient failure',
+} satisfies Record<Scenario, string>;
 
 const statuses = {
   queued: 'Queued', retrying: 'Retrying', ready: 'Ready', 'dead-letter': 'Dead-lettered',
@@ -40,15 +44,18 @@ function AssetTable({ assets, selected, onSelect }: {
 export function App() {
   const [state, setState] = useState(loadDemo);
   const [type, setType] = useState<MediaType>('image');
+  const [scenario, setScenario] = useState<Scenario>('none');
   const [selected, setSelected] = useState('evt-1041');
   const delivery = nextDelivery(state);
   const asset = state.assets.find((entry) => entry.eventId === selected);
   const history = state.activity.filter((entry) => entry.eventId === selected).reverse();
+  const completed = state.assets.find((entry) => entry.status === 'ready');
   useEffect(() => { saveDemo(state); }, [state]);
 
   function enqueue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = submit(state, { scenario: 'none', type });
+    const next = scenario === 'duplicate' ? submit(state, { scenario, eventId: completed?.eventId ?? '' })
+      : scenario === 'malformed' ? submit(state, { scenario }) : submit(state, { scenario, type });
     setState(next);
     setSelected(next.activity.at(-1)?.eventId ?? selected);
   }
@@ -75,10 +82,13 @@ export function App() {
             <div className="section-heading"><h2>Send an event</h2></div>
             <div className="controls-body">
               <form className="event-form" onSubmit={enqueue}>
+                <label className="field"><span>Scenario</span><select value={scenario} onChange={(event) => setScenario(event.target.value as Scenario)}>
+                  {Object.entries(scenarios).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select></label>
                 <label className="field"><span>Media type</span><select value={type} onChange={(event) => setType(event.target.value as MediaType)}>
                   {Object.entries(media).map(([value, option]) => <option key={value} value={value}>{option.name}</option>)}
                 </select></label>
-                <button className="primary-button" type="submit">Enqueue event</button>
+                <button className="primary-button" type="submit" disabled={scenario === 'duplicate' && !completed}>Enqueue event</button>
               </form>
               <div className="delivery-control">
                 <p className="form-note">{state.queue.length} pending deliveries</p>

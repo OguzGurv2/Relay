@@ -10,8 +10,8 @@ export const media = {
 
 export type MediaType = keyof typeof media;
 export type Status = 'queued' | 'retrying' | 'ready' | 'dead-letter';
-export type Fault = 'none';
-export type Scenario = Fault;
+export type Fault = 'none' | 'transient' | 'malformed';
+export type Scenario = Fault | 'duplicate';
 export type ActivityKind = 'queued' | 'delivery' | 'processed' | 'retry' | 'duplicate' | 'rejected' | 'dead-letter' | 'replayed';
 
 export interface Asset {
@@ -48,7 +48,9 @@ export interface Simulation {
 }
 
 type Submission =
-  | { scenario: 'none'; type: MediaType; filename?: string };
+  | { scenario: 'duplicate'; eventId: string }
+  | { scenario: 'malformed' }
+  | { scenario: 'none' | 'transient'; type: MediaType; filename?: string };
 
 export function formatClock(seconds: number): string {
   return new Date(EPOCH + seconds * 1000).toISOString().slice(11, 19);
@@ -68,10 +70,19 @@ function updateAsset(state: Simulation, eventId: string, status: Status): Simula
 
 export function submit(state: Simulation, input: Submission): Simulation {
   const now = state.now + 1;
+  if (input.scenario === 'duplicate') {
+    if (!state.assets.some((asset) => asset.eventId === input.eventId && asset.status === 'ready')) return state;
+    const delivery: Delivery = { eventId: input.eventId, attempts: 0, dueAt: now, fault: 'none' };
+    return record({ ...state, now, queue: [...state.queue, delivery] }, input.eventId, 'queued', 'Duplicate notification enqueued with the original event ID.');
+  }
+
   const sequence = state.sequence + 1;
   const eventId = 'evt-' + sequence;
   const delivery: Delivery = { eventId, attempts: 0, dueAt: now, fault: input.scenario };
   const next = { ...state, now, sequence, queue: [...state.queue, delivery] };
+  if (input.scenario === 'malformed') {
+    return record(next, eventId, 'queued', 'Notification enqueued without an S3 object key.');
+  }
   const asset: Asset = {
     id: 'asset-' + sequence, eventId, type: input.type, status: 'queued', updatedAt: now,
     filename: input.filename ?? 'upload-' + sequence + '.' + media[input.type].extension,
@@ -88,8 +99,20 @@ export function stepQueue(state: Simulation): Simulation {
   if (!delivery) return state;
   const queue = state.queue.filter((entry) => entry !== delivery);
   const now = Math.max(state.now + 1, delivery.dueAt);
-  const { eventId } = delivery;
-  const next = record({ ...state, queue, now }, eventId, 'delivery', 'Lambda received an SQS message.');
+  const attempts = delivery.attempts + 1;
+  const { eventId, fault } = delivery;
+  const next = record({ ...state, queue, now }, eventId, 'delivery', 'Lambda received delivery ' + attempts + ' of ' + MAX_DELIVERIES + '.');
+  if (fault === 'malformed') {
+    return record(next, eventId, 'rejected', 'Missing object key. Terminal validation error, no retry.');
+  }
+  if (next.assets.some((asset) => asset.eventId === eventId && asset.status === 'ready')) {
+    return record(next, eventId, 'duplicate', 'Event already committed. Asset state was unchanged.');
+  }
+  if (fault === 'transient' && attempts < MAX_DELIVERIES) {
+    const dueAt = now + 5 * attempts;
+    const scheduled = { ...next, queue: [...queue, { ...delivery, attempts, dueAt }] };
+    return record(updateAsset(scheduled, eventId, 'retrying'), eventId, 'retry', 'Metadata write failed. Delivery ' + (attempts + 1) + ' due at ' + formatClock(dueAt) + ' UTC.');
+  }
   return record(updateAsset(next, eventId, 'ready'), eventId, 'processed', 'Metadata and event receipt committed.');
 }
 
