@@ -1,31 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { stepQueue, submit, type Simulation } from './simulation';
+import { createDemo, replay, stepQueue, submit, type Simulation } from './simulation';
 
 const empty: Simulation = { sequence: 0, now: 0, assets: [], queue: [], deadLetters: [], activity: [] };
 
 describe('browser simulation', () => {
-  it('processes a synthetic media notification', () => {
-    const queued = submit(empty, { scenario: 'none', type: 'image' });
-    expect(queued.assets[0]).toMatchObject({ eventId: 'evt-1', status: 'queued' });
-    const complete = stepQueue(queued);
-    expect(complete.queue).toHaveLength(0);
-    expect(complete.assets[0]).toMatchObject({ eventId: 'evt-1', status: 'ready' });
-    expect(complete.activity.map(({ kind }) => kind)).toEqual(['queued', 'delivery', 'processed']);
-  });
-
-  it('records duplicate and malformed deliveries without committing additional assets', () => {
+  it('does not re-commit a duplicate delivery', () => {
     const ready = stepQueue(submit(empty, { scenario: 'none', type: 'image' }));
     const duplicate = stepQueue(submit(ready, { scenario: 'duplicate', eventId: 'evt-1' }));
-    const invalid = stepQueue(submit(duplicate, { scenario: 'malformed' }));
-    expect(invalid.assets).toEqual(ready.assets);
+    expect(duplicate.assets).toEqual(ready.assets);
     expect(duplicate.activity.at(-1)?.kind).toBe('duplicate');
-    expect(invalid.activity.at(-1)?.kind).toBe('rejected');
   });
 
-  it('recovers from a transient fault on the third delivery', () => {
+  it('schedules two transient retries at deterministic times', () => {
     const first = stepQueue(submit(empty, { scenario: 'transient', type: 'video' }));
-    const complete = stepQueue(stepQueue(first));
+    expect(first.queue[0]).toMatchObject({ attempts: 1, dueAt: 7 });
+    const second = stepQueue(first);
+    expect(second.queue[0]).toMatchObject({ attempts: 2, dueAt: 17 });
+    const complete = stepQueue(second);
     expect(complete.assets[0]?.status).toBe('ready');
-    expect(complete.activity.filter(({ kind }) => kind === 'retry')).toHaveLength(2);
+    expect(complete.now).toBe(17);
+  });
+
+  it('rejects malformed events and preserves replay history for exhausted deliveries', () => {
+    const invalid = stepQueue(submit(empty, { scenario: 'malformed' }));
+    expect(invalid.activity.at(-1)?.kind).toBe('rejected');
+    expect(invalid.assets).toHaveLength(0);
+    expect(invalid.queue).toHaveLength(0);
+
+    const submitted = submit(invalid, { scenario: 'persistent', type: 'audio' });
+    const exhausted = stepQueue(stepQueue(stepQueue(submitted)));
+    expect(exhausted.deadLetters).toHaveLength(1);
+    const queued = replay(exhausted, 'evt-2');
+    expect(queued.deadLetters).toHaveLength(0);
+    const recovered = stepQueue(queued);
+    expect(recovered.activity.slice(0, exhausted.activity.length)).toEqual(exhausted.activity);
+    expect(recovered.activity.slice(-3).map(({ kind, eventId }) => [kind, eventId])).toEqual([
+      ['replayed', 'evt-2'], ['delivery', 'evt-2'], ['processed', 'evt-2'],
+    ]);
+    expect(recovered.assets[0]).toMatchObject({ id: 'asset-2', eventId: 'evt-2', status: 'ready' });
+  });
+
+  it('starts with the same fixture every time', () => {
+    expect(createDemo()).toEqual(createDemo());
   });
 });

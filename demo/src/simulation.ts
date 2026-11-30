@@ -10,7 +10,7 @@ export const media = {
 
 export type MediaType = keyof typeof media;
 export type Status = 'queued' | 'retrying' | 'ready' | 'dead-letter';
-export type Fault = 'none' | 'transient' | 'malformed';
+export type Fault = 'none' | 'transient' | 'persistent' | 'malformed';
 export type Scenario = Fault | 'duplicate';
 export type ActivityKind = 'queued' | 'delivery' | 'processed' | 'retry' | 'duplicate' | 'rejected' | 'dead-letter' | 'replayed';
 
@@ -50,7 +50,7 @@ export interface Simulation {
 type Submission =
   | { scenario: 'duplicate'; eventId: string }
   | { scenario: 'malformed' }
-  | { scenario: 'none' | 'transient'; type: MediaType; filename?: string };
+  | { scenario: 'none' | 'transient' | 'persistent'; type: MediaType; filename?: string };
 
 export function formatClock(seconds: number): string {
   return new Date(EPOCH + seconds * 1000).toISOString().slice(11, 19);
@@ -108,7 +108,11 @@ export function stepQueue(state: Simulation): Simulation {
   if (next.assets.some((asset) => asset.eventId === eventId && asset.status === 'ready')) {
     return record(next, eventId, 'duplicate', 'Event already committed. Asset state was unchanged.');
   }
-  if (fault === 'transient' && attempts < MAX_DELIVERIES) {
+  if (fault === 'persistent' || (fault === 'transient' && attempts < MAX_DELIVERIES)) {
+    if (attempts === MAX_DELIVERIES) {
+      const deadLetters = [...next.deadLetters, { ...delivery, attempts }];
+      return record(updateAsset({ ...next, deadLetters }, eventId, 'dead-letter'), eventId, 'dead-letter', 'The final delivery failed. The message moved to the simulated DLQ.');
+    }
     const dueAt = now + 5 * attempts;
     const scheduled = { ...next, queue: [...queue, { ...delivery, attempts, dueAt }] };
     return record(updateAsset(scheduled, eventId, 'retrying'), eventId, 'retry', 'Metadata write failed. Delivery ' + (attempts + 1) + ' due at ' + formatClock(dueAt) + ' UTC.');
@@ -116,11 +120,28 @@ export function stepQueue(state: Simulation): Simulation {
   return record(updateAsset(next, eventId, 'ready'), eventId, 'processed', 'Metadata and event receipt committed.');
 }
 
+export function replay(state: Simulation, eventId: string): Simulation {
+  const delivery = state.deadLetters.find((entry) => entry.eventId === eventId);
+  if (!delivery) return state;
+  const now = state.now + 1;
+  const next = updateAsset({
+    ...state,
+    now,
+    deadLetters: state.deadLetters.filter((entry) => entry !== delivery),
+    queue: [...state.queue, { ...delivery, dueAt: now, attempts: 0, fault: 'none' }],
+  }, eventId, 'queued');
+  return record(next, eventId, 'replayed', 'Fault cleared. Original event enqueued with a fresh delivery budget.');
+}
+
 export function createDemo(): Simulation {
   const blank: Simulation = { sequence: 1040, now: 0, assets: [], queue: [], deadLetters: [], activity: [] };
   const image = stepQueue(submit(blank, { scenario: 'none', type: 'image', filename: 'street-study.jpg' }));
   const audio = stepQueue(submit(image, { scenario: 'none', type: 'audio', filename: 'field-notes.wav' }));
-  return submit(audio, { scenario: 'none', type: 'image', filename: 'light-meter.webp' });
+  const duplicate = stepQueue(submit(audio, { scenario: 'duplicate', eventId: 'evt-1041' }));
+  const failing = submit(duplicate, { scenario: 'persistent', type: 'audio', filename: 'tape-transfer.wav' });
+  const deadLetter = stepQueue(stepQueue(stepQueue(failing)));
+  const video = stepQueue(submit(deadLetter, { scenario: 'transient', type: 'video', filename: 'harbor-cut.mp4' }));
+  return submit(video, { scenario: 'none', type: 'image', filename: 'light-meter.webp' });
 }
 
 export function loadDemo(): Simulation {
