@@ -1,0 +1,20 @@
+{
+  "Records": [
+    {
+      "messageId": "454bcbd0-985f-4fb4-9950-73fd1f0054f6",
+      "receiptHandle": "local-receipt-handle",
+      "body": "{\"Records\":[{\"eventVersion\":\"2.1\",\"eventSource\":\"aws:s3\",\"awsRegion\":\"eu-central-1\",\"eventTime\":\"2026-02-04T09:00:00.000Z\",\"eventName\":\"ObjectCreated:Put\",\"userIdentity\":{\"principalId\":\"AWS:LOCALFIXTURE\"},\"requestParameters\":{\"sourceIPAddress\":\"192.0.2.3\"},\"responseElements\":{\"x-amz-request-id\":\"F8M4D0B4F5N9X7K1\",\"x-amz-id-2\":\"local-metadata-fixture\"},\"s3\":{\"s3SchemaVersion\":\"1.0\",\"configurationId\":\"IngestMedia\",\"bucket\":{\"name\":\"relay-synthetic-media\",\"ownerIdentity\":{\"principalId\":\"FIXTUREOWNER\"},\"arn\":\"arn:aws:s3:::relay-synthetic-media\"},\"object\":{\"key\":\"uploads%2Ffield+notes.JPG\",\"size\":282640,\"eTag\":\"d41d8cd98f00b204e9800998ecf8427e\",\"sequencer\":\"0000000000001000\"}}}]}",
+      "attributes": {
+        "ApproximateReceiveCount": "5",
+        "SentTimestamp": "1770195600000",
+        "SenderId": "AIDAEXAMPLELOCAL",
+        "ApproximateFirstReceiveTimestamp": "1770195601000"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "385551eefa4919a3d8c958300de3556d",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:eu-central-1:123456789012:relay-dead-letter",
+      "awsRegion": "eu-central-1"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /assets",
+  "rawPath": "/assets",
+  "rawQueryString": "limit=10",
+  "headers": {
+    "host": "relay.example.invalid"
+  },
+  "queryStringParameters": {
+    "limit": "10"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "relayfixture",
+    "domainName": "relay.example.invalid",
+    "domainPrefix": "relay",
+    "http": {
+      "method": "GET",
+      "path": "/assets",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "192.0.2.2",
+      "userAgent": "fixture"
+    },
+    "requestId": "local-read-001",
+    "routeKey": "GET /assets",
+    "stage": "$default",
+    "time": "04/Feb/2026:09:00:00 +0000",
+    "timeEpoch": 1770195600000
+  },
+  "isBase64Encoded": false
+}

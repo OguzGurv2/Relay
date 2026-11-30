@@ -13,6 +13,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "build:lambda": "esbuild src/handlers/processor.ts src/handlers/api.ts src/handlers/failed.ts --bundle --platform=node --target=node22 --format=cjs --out-extension:.js=.cjs --outdir=build/lambda",
+    "local:run": "tsx src/local/run.ts",
+    "sam:build": "sam build --template-file template.yaml",
+    "sam:validate": "sam validate --lint --template-file template.yaml --region us-east-1",
     "demo:dev": "vite --config demo/vite.config.ts",
     "demo:build": "vite build --config demo/vite.config.ts",
     "demo:preview": "vite preview --config demo/vite.config.ts"

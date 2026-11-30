@@ -1,0 +1,11 @@
+{
+  "MediaProcessorFunction": {
+    "TABLE_NAME": ""
+  },
+  "AssetApiFunction": {
+    "TABLE_NAME": ""
+  },
+  "FailedEventFunction": {
+    "TABLE_NAME": ""
+  }
+}
