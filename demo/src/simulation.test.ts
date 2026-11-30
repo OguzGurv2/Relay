@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { createDemo, replay, stepQueue, submit, type Simulation } from './simulation';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createDemo, loadDemo, replay, stepQueue, submit, type Simulation } from './simulation';
 
 const empty: Simulation = { sequence: 0, now: 0, assets: [], queue: [], deadLetters: [], activity: [] };
 
@@ -42,5 +42,27 @@ describe('browser simulation', () => {
 
   it('starts with the same fixture every time', () => {
     expect(createDemo()).toEqual(createDemo());
+  });
+});
+
+describe('saved browser workspaces', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('restores an existing workspace with pending and exhausted deliveries', () => {
+    const saved = submit(createDemo(), { scenario: 'none', type: 'image', filename: 'saved-work.webp' });
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(saved) });
+    expect(loadDemo()).toEqual(saved);
+  });
+
+  it.each([
+    { assets: [null] },
+    { assets: [{ ...createDemo().assets[0], type: 'unknown' }] },
+    { queue: [{ ...createDemo().queue[0], attempts: 3 }] },
+    { deadLetters: [{}] },
+    { activity: [{ ...createDemo().activity[0], at: 1e90 }] },
+  ])('falls back to a usable demo for invalid nested data (%j)', (corrupt) => {
+    const saved = submit(createDemo(), { scenario: 'none', type: 'image' });
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ ...saved, ...corrupt }) });
+    expect(loadDemo()).toEqual(createDemo());
   });
 });

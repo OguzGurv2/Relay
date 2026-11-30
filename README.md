@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="demo/public/relay-wordmark.svg" />
-  <img src="demo/public/relay-wordmark-ink.svg" width="252" alt="Relay" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="demo/public/relay-logo.svg" />
+  <img src="docs/media/relay-logo.gif" width="192" height="165" alt="Relay" />
 </picture>
 
 # Event-driven media ingestion
@@ -42,6 +42,7 @@ Relay is a TypeScript media-ingestion pipeline for synthetic image, audio, and v
 - [Project Structure](#project-structure)
 - [Architecture Notes](#architecture-notes)
 - [Customising the Theme](#customising-the-theme)
+- [Development phases](#development-phases)
 - [Changelog](#changelog)
 - [Roadmap](#roadmap)
 - [License](#license)
@@ -96,7 +97,7 @@ Queue depth, delivery counts, and time are simulated. With reduced motion enable
 | **Asset API** | Read individual assets, paginate by type and status, and inspect processing history. |
 | **Browser dashboard** | Submit synthetic events, trace animated deliveries through the topology, and inspect metrics and event history. |
 | **Guided practice** | Enqueue, retry, and replay a synthetic event in five steps. Your regular workspace is restored on exit. |
-| **Verification** | Run unit and handler integration tests, check the SAM template, and build both the Lambda bundles and static demo in GitHub Actions. |
+| **Verification** | Run unit and handler integration tests, exercise the browser walkthrough, check the SAM template, and build the Lambda bundles and static demo in CI. |
 
 ---
 
@@ -218,6 +219,11 @@ vercel.json      Static dashboard build configuration
 
 ### Target AWS deployment
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/relay-event-route.svg" />
+  <img src="docs/media/relay-event-route.gif" width="720" alt="An S3 object-created event moves through SQS and Lambda before metadata is stored in DynamoDB." />
+</picture>
+
 ~~~mermaid
 flowchart LR
   S3["S3 · private media bucket"] -->|"ObjectCreated"| Q["SQS · processing queue"]
@@ -252,7 +258,23 @@ The browser and CLI use synthetic events and predictable delivery behavior. An A
 
 ## Customising the Theme
 
-Dashboard colours and layout live in `demo/src/styles.css`. The SVG wordmark and favicon in `demo/public/` use outlined letterforms so they render consistently across systems.
+Dashboard colours and layout live in `demo/src/styles.css`. The [wordmark](demo/public/relay-wordmark.svg) and [symbol-only favicon](demo/public/relay-icon.svg) use the same SVG artwork. The README includes animated GIFs with still images for reduced-motion settings.
+
+---
+
+## Development phases
+
+| Phase | Milestone |
+| --- | --- |
+| 1. Setup and contracts | Package tooling, domain types, S3 event parsing, and deterministic event identity. |
+| 2. Static dashboard | Browser-based ingestion, queue stepping, and asset history. |
+| 3. Scenario exploration | Duplicate delivery, malformed messages, and transient failures. |
+| 4. Reliability | Bounded retries, dead-letter inspection, and replay with the original event ID. |
+| 5. Local backend | In-memory queue harness, Lambda handlers, DynamoDB repository, and SAM template. |
+| 6. Quality and documentation | Guided walkthrough, browser tests, CI, Vercel configuration, and tutorial. |
+| 7. Refinement | Branding, responsive and reduced-motion presentation, and saved-workspace recovery. |
+
+The [history before reorganisation](https://github.com/OguzGurv2/Relay/tree/relay-before-seven-phases) is available as a recovery tag.
 
 ---
 

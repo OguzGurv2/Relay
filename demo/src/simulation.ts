@@ -9,10 +9,14 @@ export const media = {
 } as const;
 
 export type MediaType = keyof typeof media;
-export type Status = 'queued' | 'retrying' | 'ready' | 'dead-letter';
-export type Fault = 'none' | 'transient' | 'persistent' | 'malformed';
+const statuses = ['queued', 'retrying', 'ready', 'dead-letter'] as const;
+const faults = ['none', 'transient', 'persistent', 'malformed'] as const;
+const activityKinds = ['queued', 'delivery', 'processed', 'retry', 'duplicate', 'rejected', 'dead-letter', 'replayed'] as const;
+
+export type Status = typeof statuses[number];
+export type Fault = typeof faults[number];
 export type Scenario = Fault | 'duplicate';
-export type ActivityKind = 'queued' | 'delivery' | 'processed' | 'retry' | 'duplicate' | 'rejected' | 'dead-letter' | 'replayed';
+export type ActivityKind = typeof activityKinds[number];
 
 export interface Asset {
   id: string;
@@ -144,18 +148,54 @@ export function createDemo(): Simulation {
   return submit(video, { scenario: 'none', type: 'image', filename: 'light-meter.webp' });
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isClockTime(value: unknown): value is number {
+  // Keep restored timestamps inside the range accepted by Date#toISOString.
+  return isNonNegativeInteger(value) && value <= Math.floor((8.64e15 - EPOCH) / 1000);
+}
+
+function isStoredAsset(value: unknown): value is Asset {
+  return isRecord(value)
+    && typeof value.id === 'string' && typeof value.eventId === 'string'
+    && typeof value.filename === 'string' && typeof value.type === 'string' && Object.hasOwn(media, value.type)
+    && statuses.some((status) => status === value.status) && isClockTime(value.updatedAt);
+}
+
+function isStoredDelivery(value: unknown): value is Delivery {
+  return isRecord(value)
+    && typeof value.eventId === 'string'
+    && isNonNegativeInteger(value.attempts) && value.attempts <= MAX_DELIVERIES
+    && faults.some((fault) => fault === value.fault) && isClockTime(value.dueAt);
+}
+
+function isStoredActivity(value: unknown): value is Activity {
+  return isRecord(value)
+    && isNonNegativeInteger(value.id) && typeof value.eventId === 'string'
+    && typeof value.detail === 'string' && isClockTime(value.at)
+    && activityKinds.some((kind) => kind === value.kind);
+}
+
+function isStoredSimulation(value: unknown): value is Simulation {
+  return isRecord(value) && isNonNegativeInteger(value.sequence) && isClockTime(value.now)
+    && Array.isArray(value.assets) && value.assets.every(isStoredAsset)
+    && Array.isArray(value.queue) && value.queue.every((entry) => isStoredDelivery(entry) && entry.attempts < MAX_DELIVERIES)
+    && Array.isArray(value.deadLetters) && value.deadLetters.every(isStoredDelivery)
+    && Array.isArray(value.activity) && value.activity.every(isStoredActivity);
+}
+
 export function loadDemo(): Simulation {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-    if (stored && typeof stored === 'object' && 'sequence' in stored && 'now' in stored
-      && 'assets' in stored && 'queue' in stored && 'deadLetters' in stored && 'activity' in stored
-      && typeof stored.sequence === 'number' && typeof stored.now === 'number'
-      && Array.isArray(stored.assets) && Array.isArray(stored.queue)
-      && Array.isArray(stored.deadLetters) && Array.isArray(stored.activity)) {
-      return {
-        sequence: stored.sequence, now: stored.now, assets: stored.assets,
-        queue: stored.queue, deadLetters: stored.deadLetters, activity: stored.activity,
-      };
+    if (isStoredSimulation(stored)) {
+      const { sequence, now, assets, queue, deadLetters, activity } = stored;
+      return { sequence, now, assets, queue, deadLetters, activity };
     }
   } catch {
     // A blocked or corrupt store falls back to the deterministic fixture.

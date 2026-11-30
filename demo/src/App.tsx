@@ -368,7 +368,7 @@ export function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <img className="brand" src={import.meta.env.BASE_URL + 'relay-wordmark.svg'} alt="Relay" width="113" height="28" />
+          <img className="brand" src={import.meta.env.BASE_URL + 'relay-wordmark.svg'} alt="Relay" width="95" height="40" />
           <span className="mode">Browser simulation</span>
         </div>
       </header>

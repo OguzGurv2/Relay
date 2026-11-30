@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 132">
+<title>S3 sends an event through SQS and Lambda to DynamoDB</title>
+<rect x=".5" y=".5" width="719" height="131" rx="12" fill="#101820" stroke="#2d3e4b"/>
+<path d="M99 26H621" fill="none" stroke="#566d7d"/>
+<path d="M99 26H621.00" fill="none" stroke="#f99716" stroke-width="2"/>
+<path d="M99 29V47" stroke="#82d8db"/>
+<circle cx="99" cy="26" r="3.25" fill="#82d8db"/>
+<rect x="26" y="48" width="146" height="62" rx="6" fill="#14202b" stroke="#527481"/>
+<text x="99" y="74" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="19" fill="#f4f2e8">S3</text>
+<text x="99" y="94" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#b3c1cb">Object created</text>
+<path d="M273 29V47" stroke="#82d8db"/>
+<circle cx="273" cy="26" r="3.25" fill="#82d8db"/>
+<rect x="200" y="48" width="146" height="62" rx="6" fill="#14202b" stroke="#527481"/>
+<text x="273" y="74" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="19" fill="#f4f2e8">SQS</text>
+<text x="273" y="94" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#b3c1cb">Event queued</text>
+<path d="M447 29V47" stroke="#82d8db"/>
+<circle cx="447" cy="26" r="3.25" fill="#82d8db"/>
+<rect x="374" y="48" width="146" height="62" rx="6" fill="#14202b" stroke="#527481"/>
+<text x="447" y="74" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="19" fill="#f4f2e8">Lambda</text>
+<text x="447" y="94" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#b3c1cb">Event processed</text>
+<path d="M621 29V47" stroke="#82d8db"/>
+<circle cx="621" cy="26" r="3.25" fill="#82d8db"/>
+<rect x="548" y="48" width="146" height="62" rx="6" fill="#14202b" stroke="#527481"/>
+<text x="621" y="74" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="19" fill="#f4f2e8">DynamoDB</text>
+<text x="621" y="94" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#b3c1cb">Metadata stored</text>
+<circle cx="621.00" cy="26" r="4.75" fill="#f99716"/>
+</svg>
