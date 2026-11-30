@@ -20,7 +20,8 @@
     "sam:validate": "sam validate --lint --template-file template.yaml --region us-east-1",
     "demo:dev": "vite --config demo/vite.config.ts",
     "demo:build": "vite build --config demo/vite.config.ts",
-    "demo:preview": "vite preview --config demo/vite.config.ts"
+    "demo:preview": "vite preview --config demo/vite.config.ts",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.930.0",
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "^4.1.0",
     "@types/aws-lambda": "^8.10.159",
     "@types/node": "^22.0.0",

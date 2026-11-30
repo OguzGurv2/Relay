@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 54" role="img" aria-labelledby="relay-title">
+  <title id="relay-title">Relay</title>
+  <g fill="#F4F2E8">
+    <path fill-rule="evenodd" d="M2 3h22c11 0 17 6 17 15 0 7-4 12-10 14l13 19H32L20 33h-8v18H2V3Zm10 9v12h11c5 0 8-2 8-6s-3-6-8-6H12Z"/>
+    <path d="M51 3h35v9H61v10h23l-5 9H61v11h25v9H51V3Z"/>
+    <path d="M94 3h10v39h25v9H94V3Z"/>
+    <path fill-rule="evenodd" d="M153 3h10l19 48h-11l-4-11h-19l-4 11h-10l19-48Zm-2 29h13l-6.5-16.8L151 32Z"/>
+    <path d="M180 3h12l10 18 10-18h11l-16 28v20h-10V31L180 3Z"/>
+  </g>
+</svg>
